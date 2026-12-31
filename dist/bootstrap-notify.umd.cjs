@@ -1,5 +1,5 @@
 /*
-* Project: Bootstrap Notify = v5.0.2
+* Project: Bootstrap Notify = v5.0.3
 * Description: Turns standard Bootstrap toasts into "Growl-like" notifications.
 * Author: Mouse0270 aka Robert McIntosh
 * Fork by w8tcha
