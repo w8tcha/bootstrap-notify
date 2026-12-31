@@ -16,6 +16,7 @@ jobs:
   release:
     if: >
       github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
       github.event.workflow_run.head_branch == 'master'
     runs-on: ubuntu-latest
     permissions:
@@ -38,14 +39,16 @@ jobs:
       - name: Ensure npm supports trusted publishing
         run: npm install -g npm@latest
 
-      - name: Determine current and latest released version
+      # npm decides if there is something to publish, and the GitHub release is only created for
+      # a version which is on npm. So if one of the steps fails, the next run tries it again.
+      - name: Determine current and latest published version
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          PKG_NAME=$(node -p "require('./package.json').name")
           PKG_VERSION=$(node -p "require('./package.json').version")
-          LATEST_TAG=$(gh release view --json tagName -q .tagName --repo "$GITHUB_REPOSITORY" 2>/dev/null || echo "v0.0.0")
-          LATEST_VERSION=${LATEST_TAG#v}
+          NPM_VERSION=$(npm view "$PKG_NAME" version)
 
           IS_NEWER=$(node -e "
             const gt = (a, b) => {
@@ -57,13 +60,19 @@ jobs:
               }
               return false;
             };
-            console.log(gt('$PKG_VERSION', '$LATEST_VERSION'));
+            console.log(gt('$PKG_VERSION', '$NPM_VERSION'));
           ")
 
+          if gh release view "v$PKG_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            HAS_RELEASE=true
+          else
+            HAS_RELEASE=false
+          fi
+
           echo "pkg_version=$PKG_VERSION" >> "$GITHUB_OUTPUT"
-          echo "latest_version=$LATEST_VERSION" >> "$GITHUB_OUTPUT"
           echo "is_newer=$IS_NEWER" >> "$GITHUB_OUTPUT"
-          echo "package.json version: $PKG_VERSION / latest release: $LATEST_VERSION / newer: $IS_NEWER"
+          echo "has_release=$HAS_RELEASE" >> "$GITHUB_OUTPUT"
+          echo "package.json version: $PKG_VERSION / npm: $NPM_VERSION / newer: $IS_NEWER / GitHub release exists: $HAS_RELEASE"
 
       - name: Install dependencies
         if: steps.version.outputs.is_newer == 'true'
@@ -73,8 +82,15 @@ jobs:
         if: steps.version.outputs.is_newer == 'true'
         run: npm run build
 
-      - name: Create GitHub release
+      # Authenticates via OIDC using the job's id-token permission — no NPM_TOKEN secret needed.
+      # Requires the "@w8tcha/bootstrap-notify" package to have this repo + workflow registered as a
+      # Trusted Publisher in npm's package settings (see npmjs.com package Settings page).
+      - name: Publish to npm
         if: steps.version.outputs.is_newer == 'true'
+        run: npm publish --access public
+
+      - name: Create GitHub release
+        if: steps.version.outputs.has_release == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -83,10 +99,3 @@ jobs:
             --target "${{ github.event.workflow_run.head_sha }}" \
             --title "v${{ steps.version.outputs.pkg_version }}" \
             --generate-notes
-
-      # Authenticates via OIDC using the job's id-token permission — no NPM_TOKEN secret needed.
-      # Requires the "@w8tcha/bootbox" package to have this repo + workflow registered as a
-      # Trusted Publisher in npm's package settings (see npmjs.com package Settings page).
-      - name: Publish to npm
-        if: steps.version.outputs.is_newer == 'true'
-        run: npm publish --access public

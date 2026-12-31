@@ -1,7 +1,7 @@
 {
   "name": "@w8tcha/bootstrap-notify",
   "version": "5.0.2",
-  "description": "This is a simple plugin that turns standard Bootstrap toats into \"Growl-like\" notifications.",
+  "description": "This is a simple plugin that turns standard Bootstrap toasts into \"Growl-like\" notifications.",
   "type": "module",
   "repository": {
     "type": "git",
@@ -22,12 +22,25 @@
     "url": "https://github.com/w8tcha/bootstrap-notify/issues"
   },
   "homepage": "https://w8tcha.github.io/bootstrap-notify/",
-  "main": ".dist/bootstrap-notify.js",
+  "main": "./dist/bootstrap-notify.js",
   "types": "./dist/bootstrap-notify.d.ts",
   "exports": {
-    "import": "./dist/bootstrap-notify.js",
-    "require": "./dist/bootstrap-notify.umd.cjs"
+    ".": {
+      "import": {
+        "types": "./dist/bootstrap-notify.d.ts",
+        "default": "./dist/bootstrap-notify.js"
+      },
+      "require": {
+        "types": "./dist/bootstrap-notify.d.cts",
+        "default": "./dist/bootstrap-notify.umd.cjs"
+      }
+    },
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
   },
+  "files": [
+    "dist"
+  ],
   "browserslist": [
     "last 2 versions"
   ],
@@ -37,20 +50,23 @@
   "devDependencies": {
     "@types/bootstrap": "^5.2.11",
     "@typescript/typescript6": "^6.0.2",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.7.1",
+    "highlight.js": "^11.13.0",
+    "playwright": "^1.66.1",
     "postcss": "^8.5.35",
     "vite": "^8.4.6",
     "vite-plugin-banner": "^0.8.1",
     "vite-plugin-dts": "^5.1.2",
-    "vite-plugin-lib-inject-css": "^2.2.2"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test": "vitest run",
+    "coverage": "node scripts/coverage.js",
     "preview": "vite preview",
     "update-deps": "set npm_config_allow_scripts=&& npm-check -y"
-  },
-  "dependencies": {
-    "highlight.js": "^11.13.0"
   }
 }

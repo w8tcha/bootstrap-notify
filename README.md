@@ -1,10 +1,11 @@
 # Bootstrap Notify
-This is a simple plugin that turns standard Bootstrap toats into "Growl-like" notifications.
+This is a simple plugin that turns standard Bootstrap toasts into "Growl-like" notifications.
 
 based on the version @mouse0270 (https://github.com/mouse0270/bootstrap-notify)
 
 [![NPM Version](http://img.shields.io/npm/v/@w8tcha/bootstrap-notify.svg?style=flat)](https://npmjs.org/package/@w8tcha/bootstrap-notify)
 [![NPM Downloads](http://img.shields.io/npm/dm/@w8tcha/bootstrap-notify.svg?style=flat)](https://npmjs.org/package/@w8tcha/bootstrap-notify)
+[![Coverage](https://raw.githubusercontent.com/w8tcha/bootstrap-notify/master/.github/badges/coverage.svg)](https://github.com/w8tcha/bootstrap-notify/actions/workflows/build.yml)
 
 ## Demo & documentation
 https://w8tcha.github.io/bootstrap-notify/
@@ -12,11 +13,16 @@ https://w8tcha.github.io/bootstrap-notify/
 ## Install
 - `npm install --save @w8tcha/bootstrap-notify`
 
+## Development
+- `npm run build` creates the files in `dist`
+- `npm test` runs the tests in Microsoft Edge (Windows) or Google Chrome, which needs to be installed
+- `npm run coverage` runs the tests and updates the coverage badge
+
 ## Changelog
 #### Version 5.0.0
 - converted to a module
 ``` javascript
-import Notify from '/dist/bootstrap-notify';
+import Notify from '@w8tcha/bootstrap-notify';
 
 new Notify({message: 'Hello World'},{type: 'danger'});
 ```
