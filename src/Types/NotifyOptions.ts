@@ -20,7 +20,7 @@ export type NotifyOptions = {
 	};
 	delay?: number;
 	timer: number;
-	mouse_over?: string;
+	mouse_over?: string | null;
 	animate: {
 		enter: string;
 		exit: string;
@@ -38,4 +38,11 @@ export type NotifyOptions = {
 		title?: string;
 		icon?: string;
 	};
+};
+
+// The options passed by the user, where every value has a default
+export type NotifyUserOptions = Partial<Omit<NotifyOptions, 'placement' | 'animate' | 'offset'>> & {
+	placement?: Partial<NonNullable<NotifyOptions['placement']>>;
+	animate?: Partial<NotifyOptions['animate']>;
+	offset?: { x?: number; y?: number } | number;
 };

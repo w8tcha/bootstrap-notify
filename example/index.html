@@ -214,10 +214,9 @@
 				},{
 				// settings
 				element: 'body',
-				position: null,
 				type: "info",
 				allow_dismiss: true,
-				newest_on_top: false,
+				newest_on_top: true,
 				showProgressbar: false,
 				placement: {
 				from: "top",
@@ -225,7 +224,7 @@
 				},
 				delay: 5000,
 				timer: 1000,
-				mouse_over: null,
+				mouse_over: 'pause',
 				animate: {
 				enter: 'animated fadeInDown',
 				exit: 'animated fadeOutUp'
@@ -299,7 +298,25 @@
 						<td data-title="Code">allow_dismiss</td>
 						<td data-title="Type / Values"><em>boolean</em></td>
 						<td data-title="Default"><code>true</code></td>
-						<td data-title="Description">If this value is set to false it will hide the <code>data-grow="dismiss"</code> element. Please keep in mind if you modify the <code>template</code> setting and do not include a <code>data-notify="dismiss"</code> element even with this set to true there will be no element for a user to click to close the notification.</td>
+						<td data-title="Description">If this value is set to false it will hide the <code>data-notify="dismiss"</code> element. Please keep in mind if you modify the <code>template</code> setting and do not include a <code>data-notify="dismiss"</code> element even with this set to true there will be no element for a user to click to close the notification.</td>
+					</tr>
+					<tr>
+						<td data-title="Code">allow_duplicates</td>
+						<td data-title="Type / Values"><em>boolean</em></td>
+						<td data-title="Default"><code>true</code></td>
+						<td data-title="Description">If this value is set to false the notification will not be shown while another one with the same <code>type</code>, <code>title</code> and <code>message</code> is visible.</td>
+					</tr>
+					<tr>
+						<td data-title="Code">newest_on_top</td>
+						<td data-title="Type / Values"><em>boolean</em></td>
+						<td data-title="Default"><code>true</code></td>
+						<td data-title="Description">If this value is set to false new notifications are added below the existing ones.</td>
+					</tr>
+					<tr>
+						<td data-title="Code">offset</td>
+						<td data-title="Type / Values"><em>integer</em> | <em>object</em></td>
+						<td data-title="Default"><code>{ x: 0, y: 0 }</code></td>
+						<td data-title="Description">The additional space in pixels between the notification and the edges of your element. <code>x</code> is ignored if <code>placement.align</code> is <code>center</code>.</td>
 					</tr>
 					<tr>
 						<td data-title="Code">showProgressbar</td>
@@ -334,8 +351,8 @@
 					<tr>
 						<td data-title="Code">mouse_over</td>
 						<td data-title="Type / Values"><em>pause</em> | <em><code>null</code></em></td>
-						<td data-title="Default"><code>null</code></td>
-						<td data-title="Description">By default this does nothing. If you set this option to pause it will <code>pause</code> the timer on the notification delay. Since version 2.0.0 the timer will not reset it will continue from it's last tick.</td>
+						<td data-title="Default"><code>pause</code></td>
+						<td data-title="Description">By default this will <code>pause</code> the timer on the notification delay while the mouse is over the notification, or it has the focus. If you set this option to <code>null</code> the timer will continue. Since version 2.0.0 the timer will not reset it will continue from it's last tick.</td>
 					</tr>
 					<tr>
 						<td data-title="Code">animate.enter</td>
@@ -356,7 +373,7 @@
 						<td data-title="Description">This event fires immediately when the <code>show</code> instance method is called.</td>
 					</tr>
 					<tr>
-						<td data-title="Code">onShow</td>
+						<td data-title="Code">onShown</td>
 						<td data-title="Type / Values">function</td>
 						<td data-title="Default"><code>null</code></td>
 						<td data-title="Description">This event is fired when the modal has been made visible to the user (will wait for CSS transitions to complete).</td>
@@ -371,7 +388,7 @@
 						<td data-title="Code">onClosed</td>
 						<td data-title="Type / Values">function</td>
 						<td data-title="Default"><code>null</code></td>
-						<td data-title="Description">his event is fired when the modal has finished closing and is removed from the document (will wait for CSS transitions to complete).</td>
+						<td data-title="Description">This event is fired when the modal has finished closing and is removed from the document (will wait for CSS transitions to complete).</td>
 					</tr>
 					<tr>
 						<td data-title="Code">icon_type</td>
@@ -571,8 +588,8 @@
 			<div class="pre-joined pre-container border rounded mb-3" data-type="JavaScript" data-run="true">
 				new Notify("Enter: Fade In and Right<br />Exit: Fade Out and Right", {
 				animate: {
-				enter: 'animated fadeInRight',
-				exit: 'animated fadeOutRight'
+				enter: 'animated animate__fadeInRight',
+				exit: 'animated animate__fadeOutRight'
 				}
 				});
 			</div>
@@ -628,7 +645,9 @@
 			<h3>Newest Notifications On Top</h3>
 			<p>As of Bootstrap Notify 3+ there is a new option that will allow you to have newer notifications push down older ones. If you click on the example below you will notice that each new notification is added after the last notification in the list. However in the second example you will see that it pushes the older notifications down leaving the newest on above the others.</p>
 			<div class="pre-joined pre-container border rounded mb-3" data-type="JavaScript" data-run="true">
-				new Notify("Hello World: I was added to the bottom.");
+				new Notify("Hello World: I was added to the bottom.", {
+				newest_on_top: false
+				});
 			</div>
 			<div class="pre-joined pre-container border rounded mb-3" data-type="JavaScript" data-run="true">
 				new Notify("Hello World: I was added to the top.", {
@@ -691,7 +710,7 @@
 
 			<div class="pre-joined pre-container border rounded mb-3" data-type="Cascade Style Sheet">
 				@import url(http://fonts.googleapis.com/css?family=Old+Standard+TT:400,700);
-				[data-notify="container"class*="alert-pastel-"] {
+				[data-notify="container"][class*="alert-pastel-"] {
 				background-color: rgb(255, 255, 238);
 				border-width: 0px;
 				border-left: 15px solid rgb(255, 240, 106);
@@ -706,13 +725,13 @@
 				[data-notify="container"].alert-pastel-danger {
 				border-left-color: rgb(255, 103, 76);
 				}
-				[data-notify="container"class*="alert-pastel-"] > [data-notify="title"] {
+				[data-notify="container"][class*="alert-pastel-"] > [data-notify="title"] {
 				color: rgb(80, 80, 57);
 				display: block;
 				font-weight: 700;
 				margin-bottom: 5px;
 				}
-				[data-notify="container"class*="alert-pastel-"] > [data-notify="message"] {
+				[data-notify="container"][class*="alert-pastel-"] > [data-notify="message"] {
 				font-weight: 400;
 				}
 			</div>

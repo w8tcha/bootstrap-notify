@@ -19,19 +19,16 @@ document.addEventListener('DOMContentLoaded', function () {
 			button.href = '#run-sample';
 			button.innerText = 'Generate Notify!';
 			container.append(button);
+
+			button.addEventListener('click', (event) => {
+				event.preventDefault();
+
+				eval(container.querySelector('code').innerText);
+			});
 		}
 	});
 
 	hljs.highlightAll();
-
-	document.querySelectorAll('.pre-container').forEach(link => {
-		link.addEventListener('click', (event) => {
-			event.preventDefault();
-			const code = event.currentTarget.querySelector('code');
-
-			eval(code.innerText);
-		});
-	});
 
 
     // Scroll top button
@@ -78,7 +75,7 @@ document.addEventListener('DOMContentLoaded', function () {
 				from: position.split('-')[0],
 				align: position.split('-')[1]
 			},
-			delay: document.querySelector('#demo-delay').value,
+			delay: Number(document.querySelector('#demo-delay').value),
 			mouse_over: (document.querySelector('#demo-pause-on-hover').checked ? 'pause' : null)
 		});
 		return false;
